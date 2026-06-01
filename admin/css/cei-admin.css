@@ -1,0 +1,96 @@
+/**
+ * CEI Admin Styles
+ *
+ * UI/UX improvements for CPT Export & Import admin pages.
+ *
+ * @package Custom_Export_Import
+ * @since 2.0.0
+ */
+
+/* ── Progress Bar ─────────────────────────────── */
+
+.cei-progress-bar {
+	background: #e0e0e0;
+	border-radius: 4px;
+	height: 24px;
+	margin: 12px 0;
+	overflow: hidden;
+	width: 100%;
+}
+
+.cei-progress-fill {
+	background: #2271b1;
+	height: 100%;
+	transition: width 0.5s;
+	width: 0;
+}
+
+.cei-progress-text {
+	font-weight: 600;
+	margin: 8px 0 4px;
+}
+
+.cei-progress-status {
+	color: #666;
+	font-style: italic;
+}
+
+/* ── Form Sections ────────────────────────────── */
+
+.cei-form-section {
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	margin: 16px 0;
+	padding: 12px 16px;
+	background: #f6f7f7;
+}
+
+.cei-form-section legend h2 {
+	margin: 0;
+	padding: 0;
+}
+
+.cei-page-intro {
+	color: #50575e;
+	font-size: 13px;
+	margin: 8px 0 16px;
+}
+
+/* ── Start Button ─────────────────────────────── */
+
+.cei-start-button {
+	margin-top: 12px;
+}
+
+/* ── Quick Links ──────────────────────────────── */
+
+.cei-quick-links {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+/* ── Hidden State ─────────────────────────────── */
+
+.cei-hidden {
+	display: none;
+}
+
+/* ── Radio Group ──────────────────────────────── */
+
+.cei-radio-group {
+	border: none;
+	padding: 0;
+	margin: 8px 0;
+}
+
+.cei-radio-label {
+	display: inline-block;
+	margin-right: 16px;
+}
+
+/* ── Taxonomy Options ──────────────────────────── */
+
+.cei-taxonomy-options {
+	margin-top: 12px;
+}
