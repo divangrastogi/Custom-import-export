@@ -1,0 +1,151 @@
+/**
+ * CEI Admin Styling — Bento Dashboard Components (Part 1 — Core Components).
+ *
+ * Custom grid lists, checkbox cards, providers, and drag & drop fields.
+ *
+ * @package Custom_Export_Import
+ * @since 2.0.0
+ */
+
+/* ── Form Inputs & Grid ───────────────────────── */
+.cei-checkbox-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+	gap: 12px;
+}
+.cei-checkbox-card {
+	background: hsla(0, 0%, 100%, 0.55);
+	border: 1px solid hsla(210, 20%, 91%, 0.7);
+	padding: 12px 14px;
+	border-radius: 12px;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	cursor: pointer;
+	position: relative;
+	transition: var(--cei-transition);
+}
+.cei-checkbox-card:hover {
+	background: hsl(0, 0%, 100%);
+	border-color: var(--cei-primary);
+	transform: translateY(-2px);
+}
+.cei-checkbox-card input[type="checkbox"] { display: none; }
+.cei-checkbox-custom {
+	width: 18px;
+	height: 18px;
+	border: 2px solid hsl(212, 33%, 89%);
+	border-radius: 6px;
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: var(--cei-transition);
+}
+.cei-checkbox-card input[type="checkbox"]:checked + .cei-checkbox-custom {
+	background: var(--cei-primary);
+	border-color: var(--cei-primary);
+}
+.cei-checkbox-card input[type="checkbox"]:checked + .cei-checkbox-custom::after {
+	content: '';
+	width: 8px;
+	height: 4px;
+	border-left: 2px solid hsl(0, 0%, 100%);
+	border-bottom: 2px solid hsl(0, 0%, 100%);
+	transform: rotate(-45deg) translate(1px, -1px);
+}
+.cei-checkbox-label-group { display: flex; flex-direction: column; }
+.cei-cb-title { font-size: 13px; font-weight: 500; color: hsl(215, 25%, 27%); }
+.cei-cb-meta { font-size: 11px; color: hsl(215, 16%, 47%); margin-top: 1px; }
+
+/* ── Providers Row ────────────────────────────── */
+.cei-provider-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	background: hsla(0, 0%, 100%, 0.5);
+	padding: 14px;
+	border-radius: 12px;
+	border: 1px solid hsla(210, 20%, 91%, 0.6);
+	margin-bottom: 10px;
+	cursor: pointer;
+	transition: var(--cei-transition);
+}
+.cei-provider-row:hover { background: hsl(0, 0%, 100%); border-color: hsla(238, 83%, 66%, 0.2); }
+.cei-provider-check-group { display: flex; align-items: center; margin-top: 2px; }
+.cei-provider-check-group input[type="checkbox"] { display: none; }
+.cei-provider-check-group input[type="checkbox"]:checked + .cei-checkbox-custom {
+	background: var(--cei-primary);
+	border-color: var(--cei-primary);
+}
+.cei-provider-check-group input[type="checkbox"]:checked + .cei-checkbox-custom::after {
+	content: '';
+	width: 8px;
+	height: 4px;
+	border-left: 2px solid hsl(0, 0%, 100%);
+	border-bottom: 2px solid hsl(0, 0%, 100%);
+	transform: rotate(-45deg) translate(1px, -1px);
+}
+.cei-provider-label { font-size: 13px; color: hsl(215, 25%, 27%); }
+.cei-provider-desc { font-size: 11px; color: hsl(215, 16%, 47%); margin: 2px 0 0; }
+
+/* ── Drag & Drop Box ──────────────────────────── */
+.cei-drag-drop-zone {
+	border: 2px dashed hsla(238, 83%, 66%, 0.25);
+	background: hsla(238, 83%, 66%, 0.01);
+	border-radius: 16px;
+	padding: 32px 20px;
+	text-align: center;
+	cursor: pointer;
+	position: relative;
+	transition: var(--cei-transition);
+}
+.cei-drag-drop-zone:hover, .cei-drag-drop-zone.dragover {
+	border-color: var(--cei-primary);
+	background: hsla(238, 83%, 66%, 0.04);
+	box-shadow: inset 0 0 12px hsla(238, 83%, 66%, 0.06);
+}
+.cei-upload-icon-box {
+	background: var(--cei-primary-light);
+	color: var(--cei-primary);
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0 auto 12px;
+	transition: var(--cei-transition);
+}
+.cei-drag-drop-zone:hover .cei-upload-icon-box { transform: scale(1.1); }
+.cei-upload-text { font-size: 13px; color: hsl(215, 25%, 27%); margin: 0 0 4px; }
+.cei-upload-subtext { font-size: 11px; color: hsl(215, 25%, 72%); margin: 0; }
+.cei-drag-drop-zone input[type="file"] { display: none; }
+
+/* Detection banner */
+.cei-detection-banner {
+	margin-top: 14px;
+	background: var(--cei-success-light);
+	border: 1px solid hsla(160, 84%, 39%, 0.2);
+	border-radius: 10px;
+	padding: 10px 14px;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	text-align: left;
+	animation: slideDown 0.3s ease;
+}
+.cei-banner-success-indicator {
+	background: var(--cei-success);
+	color: hsl(0, 0%, 100%);
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 10px;
+	font-weight: 600;
+}
+.cei-banner-details h4 { margin: 0; font-size: 12px; color: hsl(163, 88%, 20%); font-weight: 600; }
+.cei-banner-details p { margin: 2px 0 0; font-size: 10px; color: hsl(162, 90%, 24%); }

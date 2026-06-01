@@ -1,0 +1,126 @@
+/**
+ * CEI Admin Styling — Bento Dashboard Components (Part 3 — Addons).
+ *
+ * History logs, custom alert notices, taxonomy overrides, and animations.
+ *
+ * @package Custom_Export_Import
+ * @since 2.0.0
+ */
+
+/* ── History Panel UI ─────────────────────────── */
+.cei-history-list { display: flex; flex-direction: column; gap: 10px; }
+.cei-history-item { display: flex; align-items: center; gap: 12px; background: hsla(0, 0%, 100%, 0.4); padding: 10px 12px; border-radius: 12px; border: 1px solid hsla(210, 20%, 91%, 0.5); transition: var(--cei-transition); }
+.cei-history-item:hover { background: hsl(0, 0%, 100%); border-color: hsla(238, 83%, 66%, 0.12); }
+.cei-history-icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.cei-history-icon.type-export { background: var(--cei-primary-light); color: var(--cei-primary); }
+.cei-history-icon.type-import { background: hsla(199, 89%, 48%, 0.08); color: hsl(199, 89%, 48%); }
+.cei-history-details { flex: 1; min-width: 0; }
+.cei-history-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+.cei-history-type { font-size: 11px; font-weight: 600; color: hsl(215, 25%, 27%); }
+.cei-history-time { font-size: 9px; color: hsl(215, 25%, 72%); }
+.cei-history-stats { font-size: 10px; color: hsl(215, 16%, 47%); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.cei-history-actions { display: flex; align-items: center; gap: 8px; }
+.cei-status-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.cei-status-dot.cei-status-completed { background: var(--cei-success); }
+.cei-status-dot.cei-status-failed { background: var(--cei-error); }
+.cei-status-dot.cei-status-running { background: hsl(45, 93%, 47%); }
+.cei-btn-download-icon { color: hsl(215, 16%, 47%); display: flex; align-items: center; justify-content: center; transition: var(--cei-transition); }
+.cei-btn-download-icon:hover { color: var(--cei-primary); transform: translateY(-1px); }
+
+/* ── Modern Notice Banner & Submits ───────────── */
+.cei-notice { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; margin-bottom: 20px; animation: slideDown 0.3s ease; }
+.cei-notice-error { background: hsl(353, 100%, 97%); border: 1px solid hsl(353, 100%, 92%); color: hsl(345, 83%, 41%); }
+.cei-notice-icon { font-weight: 600; font-size: 14px; }
+.cei-notice-text { font-size: 12px; font-weight: 500; }
+.cei-btn-submit { background: linear-gradient(135deg, var(--cei-primary), var(--cei-primary-hover)); color: hsl(0, 0%, 100%); border: none; width: 100%; border-radius: 12px; padding: 12px; font-family: var(--cei-font); font-size: 13px; font-weight: 600; cursor: pointer; transition: var(--cei-transition); box-shadow: 0 4px 12px -2px hsla(238, 83%, 66%, 0.2); }
+.cei-btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 18px -2px hsla(238, 83%, 66%, 0.3); }
+
+/* Taxonomy Overrides */
+#cei-export-type-section { margin-bottom: 18px; }
+#cei-export-type-section .cei-radio-group { display: flex; gap: 8px; margin: 8px 0; border: none; padding: 0; }
+#cei-export-type-section .cei-radio-label { flex: 1; background: hsla(0, 0%, 100%, 0.45); border: 1px solid hsla(210, 20%, 91%, 0.6); padding: 12px; border-radius: 12px; text-align: center; cursor: pointer; font-size: 13px; font-weight: 500; color: hsl(215, 25%, 27%); display: flex; align-items: center; justify-content: center; transition: var(--cei-transition); }
+#cei-export-type-section .cei-radio-label:hover { background: hsl(0, 0%, 100%); border-color: hsla(238, 83%, 66%, 0.2); }
+#cei-export-type-section .cei-radio-label input[type="radio"] { margin-right: 8px; }
+#cei-taxonomy-options { background: hsla(0, 0%, 100%, 0.45); padding: 14px; border-radius: 12px; border: 1px solid hsla(210, 20%, 91%, 0.6); margin-top: 14px; }
+#cei-taxonomy-options select { width: 100%; background: hsl(0, 0%, 100%); border: 1px solid hsla(210, 20%, 91%, 0.8); border-radius: 8px; padding: 8px 10px; font-family: var(--cei-font); font-size: 13px; color: hsl(215, 25%, 27%); }
+
+@keyframes pulse {
+	0% { box-shadow: 0 0 0 0 hsla(238, 83%, 66%, 0.5); }
+	70% { box-shadow: 0 0 0 8px hsla(238, 83%, 66%, 0); }
+	100% { box-shadow: 0 0 0 0 hsla(238, 83%, 66%, 0); }
+}
+
+/* ── Cron Management & Copy-to-Clipboard ──────── */
+.cei-cron-management-card { background: var(--cei-bg-glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--cei-border-glass); border-radius: var(--cei-radius); box-shadow: var(--cei-shadow-glass); padding: 24px; margin-top: 24px; transition: var(--cei-transition); }
+.cei-cron-management-card:hover { box-shadow: 0 12px 40px 0 hsla(236, 63%, 33%, 0.06); border-color: hsla(238, 83%, 66%, 0.15); }
+.cei-cron-management-card h3 { font-size: 16px; font-weight: 600; color: hsl(222, 47%, 11%); margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.cei-cron-events-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.cei-cron-event-row { display: flex; align-items: center; justify-content: space-between; background: hsla(0, 0%, 100%, 0.4); padding: 12px 16px; border-radius: 12px; border: 1px solid hsla(210, 20%, 91%, 0.5); transition: var(--cei-transition); }
+.cei-cron-event-row:hover { background: hsl(0, 0%, 100%); border-color: hsla(238, 83%, 66%, 0.15); transform: translateY(-1px); }
+.cei-cron-info { display: flex; flex-direction: column; gap: 4px; }
+.cei-cron-name { font-family: 'Consolas', 'Monaco', monospace; font-size: 12px; font-weight: 600; color: var(--cei-primary); background: hsla(238, 83%, 66%, 0.06); padding: 2px 8px; border-radius: 6px; align-self: flex-start; }
+.cei-cron-meta { font-size: 11px; color: hsl(215, 16%, 47%); display: flex; align-items: center; gap: 12px; }
+.cei-btn-cancel-cron { background: hsla(350, 89%, 60%, 0.08); color: hsl(350, 89%, 60%); border: 1px solid hsla(350, 89%, 60%, 0.15); border-radius: 8px; padding: 6px 12px; font-size: 11px; font-weight: 600; cursor: pointer; transition: var(--cei-transition); }
+.cei-btn-cancel-cron:hover { background: var(--cei-error); color: #fff; border-color: var(--cei-error); box-shadow: 0 4px 12px -2px hsla(350, 89%, 60%, 0.2); }
+.cei-btn-cancel-cron.processing { pointer-events: none; opacity: 0.6; }
+.cei-copy-code { font-family: 'Consolas', 'Monaco', monospace; background: hsla(238, 83%, 66%, 0.04); border: 1px solid hsla(238, 83%, 66%, 0.1); color: hsl(238, 83%, 66%); padding: 4px 8px; border-radius: 6px; cursor: pointer; font-size: 11px; display: inline-flex; align-items: center; gap: 6px; transition: var(--cei-transition); user-select: all; }
+.cei-copy-code:hover { background: hsla(238, 83%, 66%, 0.08); border-color: hsla(238, 83%, 66%, 0.25); color: var(--cei-primary-hover); }
+.cei-copy-code:active { transform: scale(0.96); }
+.cei-copied-text { color: var(--cei-success); font-weight: 600; animation: slideDown 0.2s ease; }
+
+/* ── Urgent Bento Card Styles (Active Migration Alert) ──────────────── */
+.cei-card-urgent {
+	background: linear-gradient(135deg, #fffefe 0%, #fff6f6 100%) !important;
+	border-left: 4px solid #d63638 !important;
+	border-right: 1px solid rgba(214, 54, 56, 0.15) !important;
+	border-top: 1px solid rgba(214, 54, 56, 0.1) !important;
+	border-bottom: 1px solid rgba(214, 54, 56, 0.1) !important;
+	box-shadow: 0 8px 32px 0 rgba(214, 54, 56, 0.05) !important;
+	border-radius: 16px;
+	padding: 24px;
+	margin-bottom: 24px;
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+	position: relative;
+	overflow: hidden;
+}
+.cei-card-urgent::before {
+	content: '';
+	position: absolute;
+	top: 0; right: 0; width: 100%; height: 100%;
+	background: radial-gradient(circle at top right, rgba(214, 54, 56, 0.03), transparent 60%);
+	pointer-events: none;
+}
+.cei-card-urgent:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 12px 36px 0 rgba(214, 54, 56, 0.08) !important;
+	border-color: rgba(214, 54, 56, 0.3) !important;
+	border-left-color: #d63638 !important;
+}
+.cei-card-urgent .cei-m-icon {
+	color: #d63638; background: rgba(214, 54, 56, 0.08); border-radius: 12px;
+	padding: 10px; display: inline-flex; align-items: center; justify-content: center;
+	box-shadow: 0 4px 10px rgba(214, 54, 56, 0.1); transition: transform 0.3s ease;
+}
+.cei-card-urgent:hover .cei-m-icon { transform: scale(1.08) rotate(5deg); }
+.cei-card-urgent h3 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: #d63638 !important; }
+.cei-card-urgent p { margin: 4px 0 0 0; color: #555d66; font-size: 13px; line-height: 1.5; }
+
+/* Force Stop & Cancel button styles */
+#cei-btn-cancel-active-migration {
+	background: linear-gradient(135deg, #d63638, #b32124);
+	color: #fff; border: none; border-radius: 10px; padding: 10px 20px;
+	font-family: var(--cei-font); font-size: 13px; font-weight: 600; cursor: pointer;
+	box-shadow: 0 4px 12px rgba(214, 54, 56, 0.2); display: inline-flex; align-items: center; gap: 8px;
+	transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+#cei-btn-cancel-active-migration:hover {
+	background: linear-gradient(135deg, #f04b4e, #d63638);
+	transform: translateY(-1px); box-shadow: 0 6px 18px rgba(214, 54, 56, 0.35);
+}
+#cei-btn-cancel-active-migration:active { transform: translateY(1px); }
+#cei-btn-cancel-active-migration svg { transition: transform 0.3s ease; }
+#cei-btn-cancel-active-migration:hover svg { transform: rotate(90deg); }
+#cei-btn-cancel-active-migration.processing { pointer-events: none; opacity: 0.7; background: #72777c; box-shadow: none; }

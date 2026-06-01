@@ -58,6 +58,7 @@ class CEI_Media_Handler {
 			return false;
 		}
 
+		update_post_meta( $att_id, '_cei_original_url', esc_url_raw( $image_url ) );
 		set_post_thumbnail( $post_id, $att_id );
 		return $att_id;
 	}
@@ -117,6 +118,7 @@ class CEI_Media_Handler {
 			return false;
 		}
 
+		update_post_meta( $att_id, '_cei_original_url', esc_url_raw( $file_url ) );
 		return $att_id;
 	}
 
@@ -131,9 +133,22 @@ class CEI_Media_Handler {
 	private static function get_attachment_by_url( string $url ): int {
 		global $wpdb;
 
+		// 1. Try querying via custom postmeta '_cei_original_url' first.
 		$attachment = $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT ID FROM {$wpdb->posts} WHERE guid = %s AND post_type = 'attachment'",
+				"SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_cei_original_url' AND meta_value = %s LIMIT 1",
+				esc_url_raw( $url )
+			)
+		);
+
+		if ( $attachment ) {
+			return (int) $attachment;
+		}
+
+		// 2. Fallback to querying by attachment guid (for legacy uploads).
+		$attachment = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT ID FROM {$wpdb->posts} WHERE guid = %s AND post_type = 'attachment' LIMIT 1",
 				esc_url_raw( $url )
 			)
 		);

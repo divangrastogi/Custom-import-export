@@ -1,0 +1,116 @@
+/**
+ * CEI Admin Styling — Bento Dashboard Components (Part 2 — Form Toggles & Real-time Tracker).
+ *
+ * Custom iOS switches, selects, and active job tracking stats.
+ *
+ * @package Custom_Export_Import
+ * @since 2.0.0
+ */
+
+/* ── Custom Select & iOS Toggle ───────────────── */
+.cei-input-group { margin-bottom: 18px; }
+.cei-label-title { font-size: 13px; font-weight: 500; color: hsl(215, 25%, 27%); display: block; margin-bottom: 2px; }
+.cei-select-wrapper { position: relative; }
+.cei-select-wrapper select {
+	width: 100%;
+	background: hsl(0, 0%, 100%);
+	border: 1px solid hsla(210, 20%, 91%, 0.8);
+	border-radius: 10px;
+	padding: 10px 12px;
+	font-family: var(--cei-font);
+	font-size: 13px;
+	appearance: none;
+	color: hsl(215, 25%, 27%);
+	transition: var(--cei-transition);
+}
+.cei-select-wrapper select:focus { border-color: var(--cei-primary); outline: none; box-shadow: 0 0 0 3px var(--cei-primary-light); }
+.cei-select-wrapper::after {
+	content: '';
+	position: absolute;
+	right: 14px;
+	top: 50%;
+	transform: translateY(-50%);
+	border-left: 5px solid transparent;
+	border-right: 5px solid transparent;
+	border-top: 5px solid hsl(215, 16%, 47%);
+	pointer-events: none;
+}
+.cei-toggle-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	background: hsla(0, 0%, 100%, 0.45);
+	padding: 12px 14px;
+	border-radius: 12px;
+	border: 1px solid hsla(210, 20%, 91%, 0.6);
+	margin-top: 14px;
+}
+.cei-toggle-meta { flex: 1; margin-right: 16px; }
+.cei-toggle-title { font-size: 13px; font-weight: 500; color: hsl(215, 25%, 27%); }
+.cei-switch-label { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+.cei-switch-label input { opacity: 0; width: 0; height: 0; }
+.cei-switch-slider {
+	position: absolute;
+	cursor: pointer;
+	top: 0; left: 0; right: 0; bottom: 0;
+	background-color: hsl(212, 33%, 89%);
+	transition: .3s;
+	border-radius: 24px;
+}
+.cei-switch-slider:before {
+	position: absolute;
+	content: "";
+	height: 18px; width: 18px;
+	left: 3px; bottom: 3px;
+	background-color: white;
+	transition: .3s;
+	border-radius: 50%;
+	box-shadow: 0 1px 3px hsla(0, 0%, 0%, 0.15);
+}
+.cei-switch-label input:checked + .cei-switch-slider { background-color: var(--cei-primary); }
+.cei-switch-label input:checked + .cei-switch-slider:before { transform: translateX(20px); }
+
+/* ── Activity Tracker UI ──────────────────────── */
+.cei-pulse-orb {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	position: relative;
+}
+.cei-pulse-orb.active-processing {
+	background: var(--cei-primary);
+	box-shadow: 0 0 0 0 hsla(238, 83%, 66%, 0.4);
+	animation: pulse 1.8s infinite;
+}
+.cei-pulse-orb.active-idle { background: var(--cei-success); }
+.cei-active-job-details { text-align: left; }
+.cei-job-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.cei-badge {
+	font-size: 9px;
+	font-weight: 600;
+	padding: 2px 6px;
+	border-radius: 6px;
+	letter-spacing: 0.5px;
+}
+.cei-badge-pulse { background: var(--cei-primary-light); color: var(--cei-primary); }
+.cei-job-status-text { font-size: 11px; font-weight: 500; color: hsl(215, 19%, 35%); }
+.cei-progress-track {
+	background: hsl(214, 32%, 91%);
+	height: 8px;
+	border-radius: 10px;
+	overflow: hidden;
+	margin-bottom: 6px;
+}
+.cei-progress-fill {
+	background: linear-gradient(90deg, var(--cei-primary), var(--cei-secondary));
+	height: 100%;
+	width: 0%;
+	border-radius: 10px;
+	transition: width 0.4s ease;
+}
+.cei-progress-numbers { display: flex; justify-content: space-between; font-size: 11px; color: hsl(215, 16%, 47%); font-weight: 500; }
+.cei-tracker-disclaimer { font-size: 10px; color: hsl(215, 25%, 72%); text-align: center; margin: 12px 0 0; }
+.cei-idle-state { text-align: center; padding: 24px 0; }
+.cei-idle-icon { color: hsl(212, 33%, 89%); margin-bottom: 8px; }
+.cei-idle-state h3 { font-size: 14px; color: hsl(215, 19%, 35%); }
+.cei-idle-state p { font-size: 11px; color: hsl(215, 25%, 72%); margin: 4px 0 0; }

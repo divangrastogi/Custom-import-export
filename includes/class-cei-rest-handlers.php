@@ -38,55 +38,30 @@ class CEI_REST_Handlers {
 		$post_types = ! empty( $pt_param ) ? $pt_param : CEI_Settings::get_enabled_post_types();
 		$providers  = ! empty( $prov_param ) ? $prov_param : array_keys( CEI_Registry::get_providers() );
 
-		$data = array();
-		foreach ( $post_types as $pt ) {
-			$query = new WP_Query(
-				array(
-					'post_type'      => $pt,
-					'posts_per_page' => -1,
-					'post_status'    => 'any',
-				)
-			);
-
-			while ( $query->have_posts() ) {
-				$query->the_post();
-				$post_id = get_the_ID();
-
-				$item = array(
-					'post_id'   => $post_id,
-					'post_type' => get_post_type( $post_id ),
-				);
-
-				foreach ( CEI_Registry::get_providers() as $id => $provider ) {
-					if ( ! in_array( $id, $providers, true ) ) {
-						continue;
-					}
-					$item = array_merge( $item, $provider->export( $post_id ) );
-				}
-
-				$data[] = $item;
-			}
-			wp_reset_postdata();
-		}
-
-		$response = new WP_REST_Response(
+		$job = new CEI_Job(
+			'export',
 			array(
-				'success'    => true,
-				'total'      => count( $data ),
 				'post_types' => $post_types,
-				'data'       => $data,
+				'providers'  => $providers,
+				'batch_size' => absint( get_option( 'cei_batch_size', 50 ) ),
 			)
 		);
-		$response->header(
-			'Content-Disposition',
-			'attachment; filename="cei-export-' . current_time( 'Ymd-His' ) . '.json"'
-		);
 
-		return $response;
+		CEI_Background_Processor::start_job( $job );
+
+		return new WP_REST_Response(
+			array(
+				'success' => true,
+				'message' => __( 'Export job dispatched successfully.', 'custom-export-import' ),
+				'job_id'  => $job->id,
+				'status'  => $job->status,
+			),
+			202
+		);
 	}
 
 	/**
-	 * Handle POST /cei/v1/import — import an uploaded JSON file.
+	 * Handle POST /cei/v1/import — import an uploaded JSON file asynchronously.
 	 *
 	 * @since 1.0.0
 	 *
@@ -114,26 +89,59 @@ class CEI_REST_Handlers {
 			);
 		}
 
+		$filename = sanitize_file_name( basename( $files['file']['name'] ) );
+		$file_info = wp_check_filetype_and_ext( $files['file']['tmp_name'], $filename );
+		if ( ! $file_info['type'] || 'json' !== $file_info['ext'] ) {
+			return new WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => __( 'Invalid file type. Only JSON is allowed.', 'custom-export-import' ),
+				),
+				400
+			);
+		}
+
+		$ud  = wp_upload_dir();
+		$dir = $ud['basedir'] . '/cei-imports/';
+		wp_mkdir_p( $dir );
+		$fp  = $dir . time() . '-' . $filename;
+
+		if ( ! move_uploaded_file( $files['file']['tmp_name'], $fp ) ) {
+			if ( ! copy( $files['file']['tmp_name'], $fp ) ) {
+				return new WP_REST_Response(
+					array(
+						'success' => false,
+						'message' => __( 'Failed to move uploaded file.', 'custom-export-import' ),
+					),
+					500
+				);
+			}
+		}
+
 		$strategy_param = $request->get_param( 'strategy' );
 		$strategy       = ! empty( $strategy_param ) ? $strategy_param : 'skip';
 		$dry_run        = (bool) $request->get_param( 'dry_run' );
 
-		$results = CEI_Importer::import(
-			$files['file']['tmp_name'],
+		$job = new CEI_Job(
+			'import',
 			array(
-				'strategy' => $strategy,
-				'dry_run'  => $dry_run,
+				'file_path'  => $fp,
+				'strategy'   => $strategy,
+				'dry_run'    => $dry_run,
+				'batch_size' => absint( get_option( 'cei_batch_size', 50 ) ),
 			)
 		);
 
-		$status = $results['failed'] > 0 ? 'partial' : 'success';
-		CEI_Logger::log( 'import', $status, $results );
+		CEI_Background_Processor::start_job( $job );
 
 		return new WP_REST_Response(
 			array(
-				'success' => 0 === $results['failed'],
-				'results' => $results,
-			)
+				'success' => true,
+				'message' => __( 'Import job dispatched successfully.', 'custom-export-import' ),
+				'job_id'  => $job->id,
+				'status'  => $job->status,
+			),
+			202
 		);
 	}
 

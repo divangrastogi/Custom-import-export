@@ -25,19 +25,14 @@ class CEI_Admin {
 
 	/** Register Tools submenu pages. Render callbacks in CEI_Admin_Render. */
 	public static function add_admin_pages(): void {
-		add_management_page(
-			__( 'Export CPT Data', 'custom-export-import' ),
-			__( 'Export CPT Data', 'custom-export-import' ),
+		add_menu_page(
+			__( 'CPT Migration Hub', 'custom-export-import' ),
+			__( 'CPT Migration Hub', 'custom-export-import' ),
 			'manage_options',
-			'cei-export',
-			array( 'CEI_Admin_Render', 'render_export_page' )
-		);
-		add_management_page(
-			__( 'Import CPT Data', 'custom-export-import' ),
-			__( 'Import CPT Data', 'custom-export-import' ),
-			'manage_options',
-			'cei-import',
-			array( 'CEI_Admin_Render', 'render_import_page' )
+			'cei-dashboard',
+			array( 'CEI_Admin_Render', 'render_dashboard_page' ),
+			'dashicons-migrate',
+			99
 		);
 	}
 
@@ -59,10 +54,11 @@ class CEI_Admin {
 		wp_safe_redirect(
 			add_query_arg(
 				array(
-					'page'   => 'cei-export',
+					'page'   => 'cei-dashboard',
+					'tab'    => 'export',
 					'job_id' => $job->id,
 				),
-				admin_url( 'tools.php' )
+				admin_url( 'admin.php' )
 			)
 		);
 		exit;
@@ -76,10 +72,11 @@ class CEI_Admin {
 			wp_safe_redirect(
 				add_query_arg(
 					array(
-						'page'      => 'cei-import',
+						'page'      => 'cei-dashboard',
+						'tab'       => 'import',
 						'cei_error' => 'upload',
 					),
-					admin_url( 'tools.php' )
+					admin_url( 'admin.php' )
 				)
 			);
 			exit;
@@ -88,18 +85,18 @@ class CEI_Admin {
 		$dir = $ud['basedir'] . '/cei-imports/';
 		wp_mkdir_p( $dir );
 		$filename = sanitize_file_name( basename( $_FILES['cei_import_file']['name'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-
+ 
 		// Validate file is JSON.
 		$file_info = wp_check_filetype_and_ext( $_FILES['cei_import_file']['tmp_name'], $filename ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		if ( ! $file_info['type'] || 'json' !== $file_info['ext'] ) {
-			move_uploaded_file( $_FILES['cei_import_file']['tmp_name'], $dir . 'invalid-' . $filename ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			wp_safe_redirect(
 				add_query_arg(
 					array(
-						'page'      => 'cei-import',
+						'page'      => 'cei-dashboard',
+						'tab'       => 'import',
 						'cei_error' => 'invalid_file',
 					),
-					admin_url( 'tools.php' )
+					admin_url( 'admin.php' )
 				)
 			);
 			exit;
@@ -122,10 +119,11 @@ class CEI_Admin {
 		wp_safe_redirect(
 			add_query_arg(
 				array(
-					'page'   => 'cei-import',
+					'page'   => 'cei-dashboard',
+					'tab'    => 'import',
 					'job_id' => $job->id,
 				),
-				admin_url( 'tools.php' )
+				admin_url( 'admin.php' )
 			)
 		);
 		exit;
@@ -136,5 +134,36 @@ class CEI_Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( 'Access denied.' );
 		}
+	}
+
+	/**
+	 * Retrieve total size of export JSON files.
+	 *
+	 * @return string
+	 */
+	public static function get_exports_total_size(): string {
+		$upload_dir = wp_upload_dir();
+		$dir        = $upload_dir['basedir'] . '/cei-exports/';
+		$size       = 0;
+		if ( is_dir( $dir ) ) {
+			$files = glob( $dir . '/*.json' );
+			if ( is_array( $files ) ) {
+				foreach ( $files as $file ) {
+					if ( is_file( $file ) ) {
+						$size += filesize( $file );
+					}
+				}
+			}
+		}
+		return size_format( $size );
+	}
+
+	/**
+	 * Retrieve count of logs in database.
+	 *
+	 * @return int
+	 */
+	public static function get_logs_total_count(): int {
+		return count( CEI_Logger::get_log() );
 	}
 }

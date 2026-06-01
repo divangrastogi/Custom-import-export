@@ -64,7 +64,7 @@ class CEI_Admin_Taxonomy {
 		var isTax = document.querySelector( 'input[name="cei_export_type"][value="taxonomy"]:checked' );
 		if ( taxDiv ) { taxDiv.style.display = isTax ? 'block' : 'none'; }
 		document.querySelectorAll( 'input[name="cei_export_pt[]"]' ).forEach( function( cb ) {
-			var p = cb.closest( 'p' );
+			var p = cb.closest( '.cei-checkbox-card' );
 			if ( p ) { p.style.display = isTax ? 'none' : 'block'; }
 		} );
 		document.querySelectorAll( 'h2' ).forEach( function( h2 ) {
@@ -151,10 +151,11 @@ JS;
 		wp_safe_redirect(
 			add_query_arg(
 				array(
-					'page'   => 'cei-export',
+					'page'   => 'cei-dashboard',
+					'tab'    => 'export',
 					'job_id' => $job->id,
 				),
-				admin_url( 'tools.php' )
+				admin_url( 'admin.php' )
 			)
 		);
 		exit;

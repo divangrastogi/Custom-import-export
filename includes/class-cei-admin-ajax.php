@@ -31,6 +31,10 @@ class CEI_Admin_Ajax {
 	public static function init(): void {
 		add_action( 'wp_ajax_cei_job_status', array( self::class, 'status' ) );
 		add_action( 'admin_post_cei_download_export', array( self::class, 'download_export' ) );
+		add_action( 'wp_ajax_cei_purge_exports', array( 'CEI_Admin_Ajax_Maintenance', 'purge_exports' ) );
+		add_action( 'wp_ajax_cei_clear_logs', array( 'CEI_Admin_Ajax_Maintenance', 'clear_logs' ) );
+		add_action( 'wp_ajax_cei_cancel_cron', array( 'CEI_Admin_Ajax_Maintenance', 'cancel_cron' ) );
+		add_action( 'wp_ajax_cei_cancel_active_migration', array( 'CEI_Admin_Ajax_Maintenance', 'cancel_active_migration' ) );
 	}
 
 	/**
@@ -90,22 +94,35 @@ class CEI_Admin_Ajax {
 		}
 		check_admin_referer( 'cei_download_export', 'nonce' );
 
-		$job_id = isset( $_GET['job_id'] ) ? sanitize_text_field( wp_unslash( $_GET['job_id'] ) ) : '';
-		$job    = CEI_Job::get( $job_id );
+		$job_id    = isset( $_GET['job_id'] ) ? sanitize_text_field( wp_unslash( $_GET['job_id'] ) ) : '';
+		$file_path = '';
 
-		if ( ! $job || 'export' !== $job->type || CEI_Job::STATUS_COMPLETED !== $job->status ) {
-			wp_die( 'Export not found or not completed.' );
+		if ( preg_match( '/^[a-f0-9\-]{36}$/i', $job_id ) ) {
+			$job = CEI_Job::get( $job_id );
+			if ( $job && 'export' === $job->type && CEI_Job::STATUS_COMPLETED === $job->status ) {
+				$file_path = $job->config['output_file'] ?? '';
+			}
+
+			if ( empty( $file_path ) || ! file_exists( $file_path ) ) {
+				$upload_dir = wp_upload_dir();
+				$short_id   = substr( $job_id, 0, 8 );
+				$fallback   = $upload_dir['basedir'] . '/cei-exports/export-' . $short_id . '.json';
+				if ( file_exists( $fallback ) ) {
+					$file_path = $fallback;
+				}
+			}
 		}
 
-		$file_path = $job->config['output_file'] ?? '';
 		if ( empty( $file_path ) || ! file_exists( $file_path ) ) {
 			wp_die( 'Export file not found.' );
 		}
 
 		header( 'Content-Type: application/json' );
-		header( 'Content-Disposition: attachment; filename="cpt-export-' . esc_attr( substr( $job->id, 0, 8 ) ) . '.json"' );
+		header( 'Content-Disposition: attachment; filename="cpt-export-' . esc_attr( substr( $job_id, 0, 8 ) ) . '.json"' );
 		header( 'Content-Length: ' . filesize( $file_path ) );
 		readfile( $file_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile
 		exit;
 	}
+
 }
+

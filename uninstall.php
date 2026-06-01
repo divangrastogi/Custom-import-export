@@ -15,6 +15,10 @@ delete_option('cei_default_strategy');
 delete_option('cei_batch_size');
 delete_option('cei_event_log');
 
+// Remove dynamic background jobs.
+global $wpdb;
+$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'cei_job_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+
 // Clear scheduled cron.
 $timestamp = wp_next_scheduled('cei_prune_logs');
 if ($timestamp) {

@@ -18,18 +18,6 @@ define( 'CEI_FILE', __FILE__ );
 define( 'CEI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CEI_URL', plugin_dir_url( __FILE__ ) );
 
-if ( version_compare( PHP_VERSION, '7.4', '<' ) ) {
-	add_action(
-		'admin_notices',
-		function () {
-			echo '<div class="notice notice-error"><p>' .
-			esc_html__( 'CPT Export & Import requires PHP 7.4 or higher.', 'custom-export-import' ) .
-			'</p></div>';
-		}
-	);
-	return;
-}
-
 // Autoloader.
 spl_autoload_register(
 	function ( $class ) {

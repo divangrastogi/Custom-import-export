@@ -19,19 +19,7 @@ class CEI_Settings {
 
 	/** Hook into admin_menu / admin_init. */
 	public static function init(): void {
-		add_action( 'admin_menu', array( self::class, 'add_settings_page' ) );
 		add_action( 'admin_init', array( self::class, 'register_settings' ) );
-	}
-
-	/** Register the Settings submenu page. */
-	public static function add_settings_page(): void {
-		add_options_page(
-			__( 'CPT Export & Import', 'custom-export-import' ),
-			__( 'CPT Export & Import', 'custom-export-import' ),
-			'manage_options',
-			self::PAGE_SLUG,
-			array( self::class, 'render_page' )
-		);
 	}
 
 	/** Register settings, sections, and fields. */
@@ -96,34 +84,7 @@ class CEI_Settings {
 		do_action( 'cei_settings_page' );
 	}
 
-	/** Render the settings page. */
-	public static function render_page(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Access denied.', 'custom-export-import' ) );
-		}
-		?>
-		<div class="wrap">
-			<h1><?php esc_html_e( 'CPT Export & Import Settings', 'custom-export-import' ); ?></h1>
-			<form method="post" action="options.php">
-				<?php
-				settings_fields( 'cei_settings_group' );
-				do_settings_sections( self::PAGE_SLUG );
-				submit_button();
-				?>
-			</form>
-			<hr>
-			<h2><?php esc_html_e( 'Quick Links', 'custom-export-import' ); ?></h2>
-			<p class="cei-quick-links">
-				<a href="<?php echo esc_url( admin_url( 'tools.php?page=cei-export' ) ); ?>" class="button">
-					<?php esc_html_e( 'Go to Export Page', 'custom-export-import' ); ?>
-				</a>
-				<a href="<?php echo esc_url( admin_url( 'tools.php?page=cei-import' ) ); ?>" class="button">
-					<?php esc_html_e( 'Go to Import Page', 'custom-export-import' ); ?>
-				</a>
-			</p>
-		</div>
-		<?php
-	}
+
 
 	/** Render the post types checkboxes. */
 	public static function render_post_types_field(): void {

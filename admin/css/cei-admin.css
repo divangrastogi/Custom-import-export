@@ -1,96 +1,117 @@
 /**
- * CEI Admin Styles
- *
- * UI/UX improvements for CPT Export & Import admin pages.
- *
+ * CEI Admin Styling — Core & Maintenance.
+ * Scopes, bento layout grid, unified tabs, and storage purging controls.
  * @package Custom_Export_Import
- * @since 2.0.0
  */
-
-/* ── Progress Bar ─────────────────────────────── */
-
-.cei-progress-bar {
-	background: #e0e0e0;
-	border-radius: 4px;
-	height: 24px;
-	margin: 12px 0;
-	overflow: hidden;
-	width: 100%;
+.cei-dashboard-wrap {
+	--cei-font: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+	--cei-primary: hsl(238, 83%, 66%);
+	--cei-primary-hover: hsl(243, 76%, 59%);
+	--cei-primary-light: hsla(238, 83%, 66%, 0.08);
+	--cei-secondary: hsl(199, 89%, 48%);
+	--cei-success: hsl(160, 84%, 39%);
+	--cei-success-light: hsla(160, 84%, 39%, 0.08);
+	--cei-error: hsl(350, 89%, 60%);
+	--cei-bg-glass: hsla(0, 0%, 100%, 0.65);
+	--cei-border-glass: hsla(0, 0%, 100%, 0.6);
+	--cei-border-soft: hsla(238, 83%, 66%, 0.12);
+	--cei-shadow-glass: 0 8px 32px 0 hsla(236, 63%, 33%, 0.04), 0 4px 6px -2px hsla(0, 0%, 0%, 0.01);
+	--cei-radius: 20px;
+	--cei-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+	font-family: var(--cei-font);
+	margin: 20px 20px 0 0;
+	color: hsl(217, 33%, 17%);
 }
+.cei-dashboard-wrap h1, .cei-dashboard-wrap h2, .cei-dashboard-wrap h3 { font-family: var(--cei-font); font-weight: 600; color: hsl(222, 47%, 11%); margin: 0; }
+.cei-dashboard-wrap h1 { font-size: 26px; letter-spacing: -0.5px; }
+.cei-dashboard-wrap h2 { font-size: 18px; margin-bottom: 6px; }
+.cei-dashboard-wrap h3 { font-size: 15px; margin-bottom: 4px; }
+.cei-tagline { color: hsl(215, 16%, 47%); font-size: 13px; margin: 4px 0 0; }
+.cei-field-desc { color: hsl(215, 16%, 47%); font-size: 12px; margin: 4px 0 12px; line-height: 1.5; }
 
-.cei-progress-fill {
-	background: #2271b1;
-	height: 100%;
-	transition: width 0.5s;
-	width: 0;
+/* ── Header & Tab Nav ─────────────────────────── */
+.cei-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+.cei-brand { display: flex; align-items: center; gap: 14px; }
+.cei-logo-orb {
+	background: linear-gradient(135deg, var(--cei-primary), var(--cei-secondary));
+	color: hsl(0, 0%, 100%); width: 44px; height: 44px; border-radius: 14px;
+	display: flex; align-items: center; justify-content: center;
+	box-shadow: 0 8px 20px -6px hsla(238, 83%, 66%, 0.5);
+	animation: float 4s ease-in-out infinite;
 }
-
-.cei-progress-text {
-	font-weight: 600;
-	margin: 8px 0 4px;
+.cei-tabs-nav { background: hsla(210, 20%, 91%, 0.45); padding: 5px; border-radius: 14px; display: flex; align-items: center; gap: 4px; }
+.cei-tab-trigger {
+	background: transparent; border: none; color: hsl(215, 16%, 47%); padding: 8px 16px; font-size: 13px; font-weight: 500;
+	border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: var(--cei-transition);
 }
+.cei-tab-trigger:hover { color: hsl(217, 33%, 17%); background: hsla(0, 0%, 100%, 0.5); }
+.cei-tab-trigger.active { background: hsl(0, 0%, 100%); color: var(--cei-primary); box-shadow: 0 4px 12px -2px hsla(0, 0%, 0%, 0.05); }
 
-.cei-progress-status {
-	color: #666;
-	font-style: italic;
+/* ── Bento Layout ─────────────────────────────── */
+.cei-bento-grid { display: grid; grid-template-columns: 1.8fr 1.2fr; gap: 24px; align-items: start; }
+.cei-card {
+	background: var(--cei-bg-glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+	border: 1px solid var(--cei-border-glass); border-radius: var(--cei-radius);
+	box-shadow: var(--cei-shadow-glass); padding: 24px; margin-bottom: 24px; transition: var(--cei-transition);
 }
-
-/* ── Form Sections ────────────────────────────── */
-
-.cei-form-section {
-	border: 1px solid #dcdcde;
-	border-radius: 4px;
-	margin: 16px 0;
-	padding: 12px 16px;
-	background: #f6f7f7;
-}
-
-.cei-form-section legend h2 {
-	margin: 0;
-	padding: 0;
-}
-
-.cei-page-intro {
-	color: #50575e;
-	font-size: 13px;
-	margin: 8px 0 16px;
-}
-
-/* ── Start Button ─────────────────────────────── */
-
-.cei-start-button {
-	margin-top: 12px;
-}
-
-/* ── Quick Links ──────────────────────────────── */
-
-.cei-quick-links {
-	display: flex;
-	gap: 8px;
-	align-items: center;
-}
-
-/* ── Hidden State ─────────────────────────────── */
-
-.cei-hidden {
+.cei-card:hover { box-shadow: 0 12px 40px 0 hsla(236, 63%, 33%, 0.06); border-color: hsla(238, 83%, 66%, 0.15); }
+.cei-panel-card {
 	display: none;
+	opacity: 0;
+	transform: translateY(10px);
+	transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
+.cei-panel-card.active { display: block; }
+.cei-panel-card.active.fade-in { opacity: 1; transform: translateY(0); }
+.cei-card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--cei-border-soft); padding-bottom: 14px; margin-bottom: 18px; }
 
-/* ── Radio Group ──────────────────────────────── */
-
-.cei-radio-group {
-	border: none;
-	padding: 0;
-	margin: 8px 0;
+/* ── Maintenance & Storage Tab UI ─────────────── */
+.cei-maintenance-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-top: 10px; }
+.cei-maintenance-card {
+	background: hsla(0, 0%, 100%, 0.45); border: 1px solid hsla(210, 20%, 91%, 0.6);
+	border-radius: 16px; padding: 20px; display: flex; gap: 16px; transition: var(--cei-transition);
 }
+.cei-maintenance-card:hover { background: hsl(0, 0%, 100%); border-color: hsla(238, 83%, 66%, 0.2); transform: translateY(-2px); }
+.cei-m-icon {
+	background: var(--cei-primary-light); color: var(--cei-primary); width: 48px; height: 48px; border-radius: 12px;
+	display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.cei-m-content { flex: 1; }
+.cei-m-stat { font-size: 24px; font-weight: 700; color: var(--cei-primary); margin: 8px 0 12px; letter-spacing: -0.5px; }
+.cei-btn-warn, .cei-btn-danger {
+	display: inline-flex; align-items: center; gap: 8px; border: none; border-radius: 8px; padding: 8px 14px;
+	font-family: var(--cei-font); font-size: 11px; font-weight: 600; cursor: pointer; transition: var(--cei-transition);
+}
+.cei-btn-warn { background: hsla(38, 92%, 50%, 0.08); color: hsl(32, 95%, 44%); }
+.cei-btn-warn:hover { background: hsl(32, 95%, 44%); color: hsl(0, 0%, 100%); }
+.cei-btn-danger { background: hsla(350, 89%, 60%, 0.08); color: hsl(347, 77%, 50%); }
+.cei-btn-danger:hover { background: hsl(347, 77%, 50%); color: hsl(0, 0%, 100%); }
+.cei-warning-icon { animation: pulse 2s infinite; }
 
-.cei-radio-label {
+/* ── Keyframe Animations ──────────────────────── */
+@keyframes float {
+	0% { transform: translateY(0); }
+	50% { transform: translateY(-3px); }
+	100% { transform: translateY(0); }
+}
+@keyframes slideDown {
+	from { opacity: 0; transform: translateY(-8px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+/* Spinner & Success Check animations */
+.cei-spinner {
+	width: 12px; height: 12px;
+	border: 2px solid hsla(0, 0%, 100%, 0.3);
+	border-top-color: hsl(0, 0%, 100%);
+	border-radius: 50%;
 	display: inline-block;
-	margin-right: 16px;
+	animation: cei-rotate 0.6s linear infinite;
 }
+@keyframes cei-rotate { to { transform: rotate(360deg); } }
+.cei-checkmark { display: inline-block; animation: slideDown 0.3s ease; font-weight: bold; }
 
-/* ── Taxonomy Options ──────────────────────────── */
-
-.cei-taxonomy-options {
-	margin-top: 12px;
+@media (max-width: 900px) {
+	.cei-bento-grid { grid-template-columns: 1fr; }
+	.cei-header { flex-direction: column; align-items: flex-start; }
+	.cei-tabs-nav { width: 100%; justify-content: space-between; }
 }

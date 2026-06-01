@@ -30,31 +30,30 @@ trait CEI_Background_Processor_ImportTrait {
 		$dry_run      = ! empty( $job->config['dry_run'] );
 		$provider_ids = $job->config['providers'] ?? array();
 
-		if ( empty( $file_path ) || ! file_exists( $file_path ) ) {
-			$job->status                    = CEI_Job::STATUS_FAILED;
-			$job->progress['errors'][]      = __( 'Import file not found.', 'custom-export-import' );
-			$job->progress['completed_at']  = current_time( 'mysql' );
-			$job->save();
-			return;
-		}
+		// Initialization step: parse original file and chunk it
+		if ( 0 === $processed ) {
+			if ( empty( $file_path ) || ! file_exists( $file_path ) ) {
+				$job->status                    = CEI_Job::STATUS_FAILED;
+				$job->progress['errors'][]      = __( 'Import file not found.', 'custom-export-import' );
+				$job->progress['completed_at']  = current_time( 'mysql' );
+				$job->save();
+				return;
+			}
 
-		$raw  = file_get_contents( $file_path ); // phpcs:ignore
-		$data = json_decode( $raw, true );
+			$raw  = file_get_contents( $file_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_get_contents
+			$data = json_decode( $raw, true );
 
-		if ( ! is_array( $data ) || ! isset( $data['posts'] ) ) {
-			$job->status                    = CEI_Job::STATUS_FAILED;
-			$job->progress['errors'][]      = __( 'Invalid import JSON: missing posts array.', 'custom-export-import' );
-			$job->progress['completed_at']  = current_time( 'mysql' );
-			$job->save();
-			return;
-		}
+			if ( ! is_array( $data ) || ! isset( $data['posts'] ) || ! is_array( $data['posts'] ) ) {
+				$job->status                    = CEI_Job::STATUS_FAILED;
+				$job->progress['errors'][]      = __( 'Invalid import JSON: missing posts array.', 'custom-export-import' );
+				$job->progress['completed_at']  = current_time( 'mysql' );
+				$job->save();
+				return;
+			}
 
-		$all_posts = $data['posts'];
-		$total     = count( $all_posts );
-
-		if ( 0 === $job->progress['total'] ) {
+			$all_posts = $data['posts'];
+			$total     = count( $all_posts );
 			$job->progress['total'] = $total;
-			$job->save();
 
 			if ( 0 === $total ) {
 				$job->status                   = CEI_Job::STATUS_COMPLETED;
@@ -62,10 +61,55 @@ trait CEI_Background_Processor_ImportTrait {
 				$job->save();
 				return;
 			}
+
+			// Chunk posts and write chunk files
+			$chunks = array_chunk( $all_posts, $batch_size );
+			$chunk_files = array();
+			$upload_dir = wp_upload_dir();
+			$chunks_dir = $upload_dir['basedir'] . '/cei-imports/chunks/';
+			wp_mkdir_p( $chunks_dir );
+			file_put_contents( $chunks_dir . '.htaccess', "Deny from all\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			file_put_contents( $chunks_dir . 'index.html', '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+
+			foreach ( $chunks as $index => $chunk ) {
+				$chunk_file = $chunks_dir . $job->id . '-chunk-' . $index . '.json';
+				file_put_contents( $chunk_file, wp_json_encode( $chunk ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+				$chunk_files[] = $chunk_file;
+			}
+
+			$job->config['chunk_files'] = $chunk_files;
+			$job->progress['current_chunk'] = 0;
+			$job->save();
+
+			// Clean up the original uploaded file to save disk space
+			if ( file_exists( $file_path ) ) {
+				wp_delete_file( $file_path );
+			}
 		}
 
-		$total = $job->progress['total'];
-		$batch = array_slice( $all_posts, $processed, $batch_size );
+		$total         = $job->progress['total'];
+		$current_chunk = absint( $job->progress['current_chunk'] ?? 0 );
+		$chunk_files   = $job->config['chunk_files'] ?? array();
+		$chunk_file    = $chunk_files[ $current_chunk ] ?? '';
+
+		if ( empty( $chunk_file ) || ! file_exists( $chunk_file ) ) {
+			$job->status                    = CEI_Job::STATUS_FAILED;
+			$job->progress['errors'][]      = sprintf( __( 'Chunk file %d not found.', 'custom-export-import' ), $current_chunk );
+			$job->progress['completed_at']  = current_time( 'mysql' );
+			$job->save();
+			return;
+		}
+
+		$raw   = file_get_contents( $chunk_file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_get_contents
+		$batch = json_decode( $raw, true );
+
+		if ( ! is_array( $batch ) ) {
+			$job->status                    = CEI_Job::STATUS_FAILED;
+			$job->progress['errors'][]      = sprintf( __( 'Invalid JSON in chunk file %d.', 'custom-export-import' ), $current_chunk );
+			$job->progress['completed_at']  = current_time( 'mysql' );
+			$job->save();
+			return;
+		}
 
 		foreach ( $batch as $entry ) {
 			$result = CEI_Importer::import_entry( $entry, $strategy, $dry_run, $provider_ids );
@@ -90,7 +134,11 @@ trait CEI_Background_Processor_ImportTrait {
 			}
 		}
 
-		$job->progress['processed'] = $processed;
+		// Delete the processed chunk file
+		wp_delete_file( $chunk_file );
+
+		$job->progress['processed']     = $processed;
+		$job->progress['current_chunk'] = $current_chunk + 1;
 
 		if ( $processed >= $total ) {
 			$job->status                  = CEI_Job::STATUS_COMPLETED;
